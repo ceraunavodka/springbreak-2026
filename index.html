@@ -1,113 +1,137 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="UTF-8">
-  <title>Spring Break</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: linear-gradient(to bottom, #ff416c, #833ab4);
-      color: white;
-      padding: 20px;
-      margin: 0;
-    }
+<meta charset="UTF-8">
+<title>Spring Break</title>
 
-    h2, h3 {
-      text-align: center;
-    }
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(to bottom, #ff416c, #833ab4);
+  color: white;
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+}
 
-    .day-section {
-      margin-top: 50px;
-      border-top: 2px solid rgba(255,255,255,0.2);
-      padding-top: 20px;
-    }
+/* Titoli */
+h2, h3 {
+  text-align: center;
+}
 
-    .dj {
-      padding: 10px;
-      margin: 5px 0;
-      background: rgba(0,0,0,0.3);
-      border-radius: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+/* Sezione giorno */
+.day-section {
+  margin-top: 50px;
+  border-top: 2px solid rgba(255,255,255,0.2);
+  padding-top: 20px;
+}
 
-    .live {
-      background: #e63946;
-      font-weight: bold;
-    }
+/* Card DJ */
+.dj {
+  padding: 10px;
+  margin: 5px 0;
+  background: rgba(0,0,0,0.3);
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
-    .favorite {
-      color: gold;
-      cursor: pointer;
-      font-size: 18px;
-    }
+.live {
+  background: #e63946;
+  font-weight: bold;
+}
 
-    #admin input, #admin select, #admin button {
-      margin: 5px;
-      padding: 5px;
-      border-radius: 5px;
-      border: none;
-    }
+.favorite {
+  color: gold;
+  cursor: pointer;
+  font-size: 18px;
+}
 
-    #admin {
-      background: rgba(0,0,0,0.4);
-      padding: 10px;
-      border-radius: 8px;
-      margin-bottom: 20px;
-    }
+/* Logo */
+#logo-container {
+  text-align: center;
+  margin-bottom: 20px;
+}
 
-    #logo-container {
-      text-align: center;
-      margin-bottom: 20px;
-    }
+#logo-container img {
+  max-width: 400px;
+  width: 80%;
+}
 
-    #logo-container img {
-      max-width: 400px;
-      width: 80%;
-    }
+/* Pulsante admin (piccolo in basso a sinistra) */
+#admin-btn {
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 20px;
+  border: none;
+  background: rgba(0,0,0,0.5);
+  color: white;
+  cursor: pointer;
+  z-index: 9999;
+}
 
-    #admin-btn {
-      display: block;
-      margin: 10px auto;
-      padding: 8px 16px;
-      font-size: 16px;
-      cursor: pointer;
-      border-radius: 5px;
-      border: none;
-      background: rgba(255,255,255,0.2);
-      color: white;
-    }
-  </style>
+/* Pannello admin (piccolo in basso a destra) */
+#admin {
+  position: fixed;
+  bottom: 10px;
+  right: 10px;
+  width: 220px;
+  background: rgba(0,0,0,0.85);
+  padding: 10px;
+  border-radius: 12px;
+  display: none;
+  z-index: 10000;
+  box-shadow: 0 0 15px black;
+  font-size: 12px;
+}
+
+#admin input,
+#admin select,
+#admin button {
+  width: 100%;
+  margin-top: 5px;
+  padding: 4px;
+  border-radius: 6px;
+  border: none;
+  font-size: 12px;
+}
+
+#admin button {
+  cursor: pointer;
+}
+</style>
 </head>
+
 <body>
 
-<!-- Pulsante per aprire il pannello admin -->
-<button id="admin-btn">Apri pannello admin</button>
+<button id="admin-btn">Admin</button>
 
-<!-- Mini pannello admin (nascosto di default) -->
 <div id="admin">
-  <h3>Admin Panel</h3>
-  <label>Nome DJ: <input type="text" id="dj-name"></label>
-  <label>Area: 
-    <select id="dj-area">
-      <option value="pool">Pool Arena</option>
-      <option value="main">Main Stage</option>
-    </select>
-  </label>
-  <label>Giorno: 
-    <select id="dj-day">
-      <option value="venerdì 24">venerdì 24</option>
-      <option value="sabato 25">sabato 25</option>
-      <option value="domenica 26">domenica 26</option>
-    </select>
-  </label>
-  <label>Inizio: <input type="time" id="dj-start"></label>
-  <label>Fine: <input type="time" id="dj-end"></label>
-  <button onclick="addDJ()">Aggiungi/Modifica DJ</button>
+  <strong>Admin Panel</strong>
+
+  <input type="text" id="dj-name" placeholder="Nome DJ">
+
+  <select id="dj-area">
+    <option value="pool">Pool Arena</option>
+    <option value="main">Main Stage</option>
+  </select>
+
+  <select id="dj-day">
+    <option value="Venerdì 24">Venerdì 24</option>
+    <option value="Sabato 25">Sabato 25</option>
+    <option value="Domenica 26">Domenica 26</option>
+  </select>
+
+  <input type="time" id="dj-start">
+  <input type="time" id="dj-end">
+
+  <button onclick="addDJ()">Aggiungi</button>
 </div>
 
-<!-- Logo al posto del titolo -->
 <div id="logo-container">
   <img src="logo.png" alt="Spring Break">
 </div>
@@ -115,133 +139,149 @@
 <div id="festival"></div>
 
 <script>
-  // Nascondi pannello admin di default
-  document.getElementById("admin").style.display = "none";
+/* --- ADMIN --- */
+let isAdmin = false;
 
-  // Pulsante admin
-  const adminBtn = document.getElementById("admin-btn");
-  adminBtn.onclick = () => {
-    const pw = prompt("Inserisci password admin:");
-    if(pw === "ceraunavodka") {
-      document.getElementById("admin").style.display = "block";
-      adminBtn.style.display = "none";
-    } else {
-      alert("Password errata");
-    }
+const adminPanel = document.getElementById("admin");
+const adminBtn = document.getElementById("admin-btn");
+
+adminBtn.onclick = () => {
+  const pw = prompt("Password admin:");
+  if (pw === "ceraunavodka") {
+    isAdmin = true;
+    adminPanel.style.display = "block";
+    adminBtn.style.display = "none";
+    render(); // mostra anche i pulsanti elimina
+  } else {
+    alert("Password errata");
+  }
+};
+
+/* --- GIORNI --- */
+const days = ["Venerdì 24", "Sabato 25", "Domenica 26"];
+
+/* --- MAIN STAGE SPECIAL --- */
+const mainStageSpecial = {
+  "Venerdì 24": "WHITE EXPLOSION",
+  "Sabato 25": "PAPI CHULO",
+  "Domenica 26": "LITTLE ITALY"
+};
+
+/* --- LINEUP --- */
+let lineup = JSON.parse(localStorage.getItem("lineup")) || [];
+
+/* --- FAVORITI --- */
+let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+/* --- FUNZIONE LIVE --- */
+function isLive(day, start, end) {
+  const now = new Date();
+  const dayNames = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
+  const today = `${dayNames[now.getDay()]} ${now.getDate()}`;
+  if (day !== today) return false;
+
+  let current = now.getHours() * 60 + now.getMinutes();
+  let [sh, sm] = start.split(":");
+  let [eh, em] = end.split(":");
+
+  let startMin = parseInt(sh) * 60 + parseInt(sm);
+  let endMin = parseInt(eh) * 60 + parseInt(em);
+
+  // slot che passa mezzanotte
+  if (endMin <= startMin) endMin += 1440;
+  if (current < startMin && current < 360) current += 1440;
+
+  return current >= startMin && current < endMin;
+}
+
+/* --- AGGIUNGI DJ --- */
+function addDJ() {
+  const name = document.getElementById("dj-name").value.trim();
+  const area = document.getElementById("dj-area").value;
+  const day = document.getElementById("dj-day").value;
+  const start = document.getElementById("dj-start").value;
+  const end = document.getElementById("dj-end").value;
+
+  if (!name || !start || !end) {
+    alert("Compila tutti i campi");
+    return;
   }
 
-  // Giorni del festival
-  const days = ["venerdì 24", "sabato 25", "domenica 26"];
+  lineup.push({ name, area, day, start, end });
+  localStorage.setItem("lineup", JSON.stringify(lineup));
+  render();
+}
 
-  // Line-up base
-  let lineup = JSON.parse(localStorage.getItem("lineup")) || [
-    { name: "DJ Alpha", area: "pool", day: "venerdì 24", start: "14:00", end: "16:00" },
-    { name: "DJ Beta", area: "pool", day: "venerdì 24", start: "16:00", end: "18:00" },
-    { name: "DJ Gamma", area: "main", day: "venerdì 24", start: "23:00", end: "01:00" },
-    { name: "DJ Delta", area: "main", day: "venerdì 24", start: "01:00", end: "04:00" }
-  ];
+/* --- RIMUOVI DJ (solo admin, ma comunque controlliamo) --- */
+function removeDJ(name, day, start) {
+  if (!isAdmin) return;
 
-  // Preferiti DJ
-  let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+  lineup = lineup.filter(dj => !(dj.name === name && dj.day === day && dj.start === start));
+  localStorage.setItem("lineup", JSON.stringify(lineup));
+  render();
+}
 
-  // Line-up speciale Main Stage
-  const mainStageSpecial = {
-    "venerdì 24": "WHITE EXPLOSION",
-    "sabato 25": "PAPI CHULO",
-    "domenica 26": "LITTLE ITALY"
-  };
-
-  // Controlla LIVE
-  function isLive(day, start, end) {
-    const now = new Date();
-    const dayNames = ["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
-    const todayName = dayNames[now.getDay()];
-    const todayDate = now.getDate();
-    const todayStr = `${todayName} ${todayDate}`;
-    return day === todayStr && (() => {
-      let currentMinutes = now.getHours()*60 + now.getMinutes();
-      let [startH, startM] = start.split(":");
-      let [endH, endM] = end.split(":");
-      let startMinutes = parseInt(startH)*60 + parseInt(startM);
-      let endMinutes = parseInt(endH)*60 + parseInt(endM);
-      if (endMinutes <= startMinutes) endMinutes += 24*60;
-      if (currentMinutes < startMinutes && currentMinutes < 360) currentMinutes += 24*60;
-      return currentMinutes >= startMinutes && currentMinutes < endMinutes;
-    })();
+/* --- FAVORITI --- */
+function toggleFavorite(name) {
+  if (favorites.includes(name)) {
+    favorites = favorites.filter(f => f !== name);
+  } else {
+    favorites.push(name);
   }
+  localStorage.setItem("favorites", JSON.stringify(favorites));
+  render();
+}
 
-  // Toggle preferiti
-  function toggleFavorite(djName) {
-    if (favorites.includes(djName)) {
-      favorites = favorites.filter(name => name !== djName);
-    } else {
-      favorites.push(djName);
-    }
-    localStorage.setItem("favorites", JSON.stringify(favorites));
-    render();
-  }
+/* --- RENDER --- */
+function render() {
+  const container = document.getElementById("festival");
+  container.innerHTML = "";
 
-  // Aggiungi DJ da admin
-  function addDJ() {
-    const name = document.getElementById("dj-name").value;
-    const area = document.getElementById("dj-area").value;
-    const day = document.getElementById("dj-day").value;
-    const start = document.getElementById("dj-start").value;
-    const end = document.getElementById("dj-end").value;
-    if(!name || !start || !end) { alert("Compila tutti i campi"); return; }
-    lineup.push({name, area, day, start, end});
-    localStorage.setItem("lineup", JSON.stringify(lineup));
-    render();
-    alert("DJ aggiunto!");
-  }
+  days.forEach(day => {
+    const section = document.createElement("div");
+    section.className = "day-section";
 
-  // Render line-up
-  function render() {
-    const festivalDiv = document.getElementById("festival");
-    festivalDiv.innerHTML = "";
-    days.forEach(day => {
-      const daySection = document.createElement("div");
-      daySection.className = "day-section";
+    section.innerHTML += `<h2>${day}</h2>`;
+    section.innerHTML += `<h3>Pool Arena</h3>`;
+    section.innerHTML += `<div id="pool-${day}"></div>`;
+    section.innerHTML += `<h3>Main Stage - ${mainStageSpecial[day]}</h3>`;
+    section.innerHTML += `<div id="main-${day}"></div>`;
 
-      const dayTitle = document.createElement("h2");
-      dayTitle.textContent = day;
-      daySection.appendChild(dayTitle);
+    container.appendChild(section);
 
-      // Pool Arena
-      const poolTitle = document.createElement("h3");
-      poolTitle.textContent = "Pool Arena";
-      daySection.appendChild(poolTitle);
-      const poolDiv = document.createElement("div");
-      poolDiv.id = `pool-${day}`;
-      daySection.appendChild(poolDiv);
-
-      // Main Stage
-      const mainTitle = document.createElement("h3");
-      mainTitle.textContent = `Main Stage - ${mainStageSpecial[day]}`;
-      daySection.appendChild(mainTitle);
-      const mainDiv = document.createElement("div");
-      mainDiv.id = `main-${day}`;
-      daySection.appendChild(mainDiv);
-
-      // Aggiungi DJ
-      lineup.filter(dj => dj.day === day).forEach(dj => {
+    lineup
+      .filter(dj => dj.day === day)
+      .forEach(dj => {
         const div = document.createElement("div");
         div.className = "dj";
         if (isLive(dj.day, dj.start, dj.end)) div.classList.add("live");
-        div.innerHTML = `<span>${dj.name} (${dj.start} - ${dj.end})</span>
-                         <span class="favorite" onclick="toggleFavorite('${dj.name}')">
-                           ${favorites.includes(dj.name) ? '★' : '☆'}
-                         </span>`;
-        if (dj.area === "pool") poolDiv.appendChild(div);
-        else mainDiv.appendChild(div);
+
+        const deleteBtn = isAdmin
+          ? `<span style="margin-left:8px; cursor:pointer; color:#ffaaaa;"
+                onclick="removeDJ('${dj.name}', '${dj.day}', '${dj.start}')">❌</span>`
+          : "";
+
+        div.innerHTML = `
+          <span>${dj.name} (${dj.start} - ${dj.end})</span>
+          <span>
+            <span class="favorite" onclick="toggleFavorite('${dj.name}')">
+              ${favorites.includes(dj.name) ? '★' : '☆'}
+            </span>
+            ${deleteBtn}
+          </span>
+        `;
+
+        if (dj.area === "pool") {
+          document.getElementById(`pool-${day}`).appendChild(div);
+        } else {
+          document.getElementById(`main-${day}`).appendChild(div);
+        }
       });
+  });
+}
 
-      festivalDiv.appendChild(daySection);
-    });
-  }
-
-  render();
-  setInterval(render, 60000);
+render();
+setInterval(render, 60000);
 </script>
 
 </body>
