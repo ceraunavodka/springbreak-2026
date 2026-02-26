@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Spring Break</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom, #ff416c, #833ab4);
+      color: white;
+      padding: 20px;
+      margin: 0;
+    }
+
+    h2, h3 {
+      text-align: center;
+    }
+
+    .day-section {
+      margin-top: 50px;
+      border-top: 2px solid rgba(255,255,255,0.2);
+      padding-top: 20px;
+    }
+
+    .dj {
+      padding: 10px;
+      margin: 5px 0;
+      background: rgba(0,0,0,0.3);
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .live {
+      background: #e63946;
+      font-weight: bold;
+    }
+
+    .favorite {
+      color: gold;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    #admin input, #admin select, #admin button {
+      margin: 5px;
+      padding: 5px;
+      border-radius: 5px;
+      border: none;
+    }
+
+    #admin {
+      background: rgba(0,0,0,0.4);
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    #logo-container {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    #logo-container img {
+      max-width: 400px;
+      width: 80%;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Mini pannello admin -->
+<div id="admin">
+  <h3>Admin Panel</h3>
+  <label>Nome DJ: <input type="text" id="dj-name"></label>
+  <label>Area: 
+    <select id="dj-area">
+      <option value="pool">Pool Arena</option>
+      <option value="main">Main Stage</option>
+    </select>
+  </label>
+  <label>Giorno: 
+    <select id="dj-day">
+      <option value="Venerdì 24">Venerdì 24</option>
+      <option value="Sabato 25">Sabato 25</option>
+      <option value="Domenica 26">Domenica 26</option>
+    </select>
+  </label>
+  <label>Inizio: <input type="time" id="dj-start"></label>
+  <label>Fine: <input type="time" id="dj-end"></label>
+  <button onclick="addDJ()">Aggiungi/Modifica DJ</button>
+</div>
+
+<!-- Logo al posto del titolo -->
+<div id="logo-container">
+  <img src="logo.png" alt="Spring Break">
+</div>
+
+<div id="festival"></div>
+
+<script>
+  // Password admin
+  const adminPassword = "ceraunavodka";
+  const entered = prompt("Inserisci password admin:");
+  if(entered !== adminPassword) {
+    document.getElementById("admin").style.display = "none";
+  }
+
+  // Giorni del festival
+  const days = ["Venerdì 24", "Sabato 25", "Domenica 26"];
+
+  // Line-up di base
+  let lineup = JSON.parse(localStorage.getItem("lineup")) || [
+    { name: "DJ Alpha", area: "pool", day: "Venerdì 24", start: "14:00", end: "16:00" },
+    { name: "DJ Beta", area: "pool", day: "Venerdì 24", start: "16:00", end: "18:00" },
+    { name: "DJ Gamma", area: "main", day: "Venerdì 24", start: "23:00", end: "01:00" },
+    { name: "DJ Delta", area: "main", day: "Venerdì 24", start: "01:00", end: "04:00" }
+  ];
+
+  // Preferiti DJ
+  let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+  // Controllo LIVE
+  function isLive(day, start, end) {
+    const now = new Date();
+    const dayNames = ["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
+    const todayName = dayNames[now.getDay()];
+    const todayDate = now.getDate();
+    const todayStr = `${todayName} ${todayDate}`;
+    if (day !== todayStr) return false;
+
+    let currentMinutes = now.getHours() * 60 + now.getMinutes();
+    let [startH, startM] = start.split(":");
+    let [endH, endM] = end.split(":");
+
+    let startMinutes = parseInt(startH) * 60 + parseInt(startM);
+    let endMinutes = parseInt(endH) * 60 + parseInt(endM);
+
+    if (endMinutes <= startMinutes) endMinutes += 24*60;
+    if (currentMinutes < startMinutes && currentMinutes < 360) currentMinutes += 24*60;
+
+    return currentMinutes >= startMinutes && currentMinutes < endMinutes;
+  }
+
+  // Toggle preferiti
+  function toggleFavorite(djName) {
+    if (favorites.includes(djName)) {
+      favorites = favorites.filter(name => name !== djName);
+    } else {
+      favorites.push(djName);
+    }
+    localStorage.setItem("favorites", JSON.stringify(favorites));
+    render();
+  }
+
+  // Aggiungi DJ da admin
+  function addDJ() {
+    const name = document.getElementById("dj-name").value;
+    const area = document.getElementById("dj-area").value;
+    const day = document.getElementById("dj-day").value;
+    const start = document.getElementById("dj-start").value;
+    const end = document.getElementById("dj-end").value;
+
+    if(!name || !start || !end) { alert("Compila tutti i campi"); return; }
+
+    lineup.push({name, area, day, start, end});
+    localStorage.setItem("lineup", JSON.stringify(lineup));
+    render();
+    alert("DJ aggiunto!");
+  }
+
+  // Render dell’intera line-up
+  function render() {
+    const festivalDiv = document.getElementById("festival");
+    festivalDiv.innerHTML = "";
+
+    days.forEach(day => {
+      const daySection = document.createElement("div");
+      daySection.className = "day-section";
+
+      const dayTitle = document.createElement("h2");
+      dayTitle.textContent = day;
+      daySection.appendChild(dayTitle);
+
+      // Pool Arena
+      const poolTitle = document.createElement("h3");
+      poolTitle.textContent = "Pool Arena (14:00-22:00)";
+      daySection.appendChild(poolTitle);
+
+      const poolDiv = document.createElement("div");
+      poolDiv.id = `pool-${day}`;
+      daySection.appendChild(poolDiv);
+
+      // Main Stage
+      const mainTitle = document.createElement("h3");
+      mainTitle.textContent = "Main Stage (23:00-04:00)";
+      daySection.appendChild(mainTitle);
+
+      const mainDiv = document.createElement("div");
+      mainDiv.id = `main-${day}`;
+      daySection.appendChild(mainDiv);
+
+      // Aggiunge DJ
+      lineup.filter(dj => dj.day === day).forEach(dj => {
+        const div = document.createElement("div");
+        div.className = "dj";
+        if (isLive(dj.day, dj.start, dj.end)) div.classList.add("live");
+
+        div.innerHTML = `<span>${dj.name} (${dj.start} - ${dj.end})</span>
+                         <span class="favorite" onclick="toggleFavorite('${dj.name}')">
+                           ${favorites.includes(dj.name) ? '★' : '☆'}
+                         </span>`;
+
+        if (dj.area === "pool") poolDiv.appendChild(div);
+        else mainDiv.appendChild(div);
+      });
+
+      festivalDiv.appendChild(daySection);
+    });
+  }
+
+  render();
+  setInterval(render, 60000);
+</script>
+
+</body>
+</html>
